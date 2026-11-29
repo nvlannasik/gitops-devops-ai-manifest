@@ -34,7 +34,7 @@ spec:
 
       llm:
         routes:
-          heavy: [nvidia-openrouter]
+          heavy: [glm-octa,nvidia-openrouter]
           light: [private-llm-agus, nvidia-openrouter]
 
       env:
