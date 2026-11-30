@@ -91,14 +91,21 @@ spec:
                 annotations:
                   summary: "Unhealthy Pod `{{ $labels.pod }}` at `{{ $labels.cluster }}`"
                   description: "Not feeling so well! Pod `{{ $labels.pod }}` in `{{ $labels.namespace }}` has health issues. Time for a check-up! :pepe_susq:"
+              # 2026-11-30: the kube-prometheus definition. The old one (more than 2 restarts in 5 min,
+              # for 1 min) fired on every short restart burst: 395 episodes in 60 h, most of them the
+              # control plane's static pods restarting while etcd is slow, and the agent's digest showed
+              # 11 of 14 kube-system firings clearing within 30 min with no fix. A longer `for:` on that
+              # expression would MISS a real crash loop, whose back-off spaces restarts out to one per
+              # 5 min. CrashLoopBackOff held for 15 min: 36 episodes over the same 60 h. The summary is
+              # unchanged on purpose — the agent's playbooks key on it.
               - alert: KubernetesPodCrashLooping
-                expr: increase(kube_pod_container_status_restarts_total[5m]) > 2
-                for: 1m
+                expr: max_over_time(kube_pod_container_status_waiting_reason{reason="CrashLoopBackOff"}[5m]) >= 1
+                for: 15m
                 labels:
                   severity: critical
                 annotations:
                   summary: "Crash Loop Detected `{{ $labels.pod }}` in `{{ $labels.cluster }}`"
-                  description: 'Container `{{ $labels.container }}` in pod `{{ $labels.namespace }}/{{ $labels.pod }}` restarted {{ printf "%.0f" $value }} times in the last 5 minutes. It''s time to break the cycle! :pedro:'
+                  description: 'Container `{{ $labels.container }}` in pod `{{ $labels.namespace }}/{{ $labels.pod }}` has been in CrashLoopBackOff for 15 minutes. It''s time to break the cycle! :pedro:'
               # The most common cluster incident there is: a tag that does not exist, a private
               # registry with no pull secret. Nothing crash-loops, the container never starts,
               # so no restart counter moves and KubernetesPodCrashLooping stays silent.
