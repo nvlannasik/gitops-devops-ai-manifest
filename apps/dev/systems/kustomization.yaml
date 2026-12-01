@@ -16,6 +16,9 @@ resources:
   - grafana
   - headlamp
   - oauth2-proxy
+  - cloudflared   # k3s move: was applied by hand
+  - redis         # k3s move: was a manual helm install
+  - teleport      # k3s move: reinstalled from nothing
   # - nuclio
   # - mongodb
   # - mqtt-broker

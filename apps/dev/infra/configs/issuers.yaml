@@ -1,0 +1,36 @@
+# The workload CA's KEY is the one AWS IAM Roles Anywhere trusts. Restore the Secret
+# cert-manager/workload-ca-keypair (homelab-k8s scripts/export-secrets.sh) BEFORE this applies: with
+# rotationPolicy Never cert-manager reissues the CA certificate on that key; without the Secret it
+# makes a new key, and every certificate it signs is then refused by AWS (2026-11-12).
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: selfsigned-issuer
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: workload-ca
+  namespace: cert-manager
+spec:
+  isCA: true
+  commonName: workload-ca
+  secretName: workload-ca-keypair
+  duration: 87600h
+  renewBefore: 720h
+  privateKey:
+    algorithm: RSA
+    rotationPolicy: Never
+  issuerRef:
+    kind: ClusterIssuer
+    name: selfsigned-issuer
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: workload-ca-issuer
+spec:
+  ca:
+    secretName: workload-ca-keypair

@@ -1,0 +1,33 @@
+# Cluster add-ons that came from Kubespray or a manual `helm install` until the move to k3s
+# (homelab-k8s docs/k3s-migration.md). Two steps, because the second applies objects whose CRDs the
+# first installs: in one Kustomization the dry-run of an IPAddressPool fails before MetalLB exists,
+# and that one failure blocks the whole apply, the controllers included.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: infra-controllers
+  namespace: flux-system
+spec:
+  interval: 10m0s
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./apps/dev/infra/controllers
+  prune: true
+  wait: true
+  timeout: 10m
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: infra-configs
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: infra-controllers
+  interval: 10m0s
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./apps/dev/infra/configs
+  prune: true

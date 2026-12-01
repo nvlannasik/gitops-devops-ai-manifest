@@ -1,0 +1,45 @@
+# Reinstalled from nothing on k3s (owner's decision, 2026-12-01): users and enrolled resources are
+# new. The values are the manual release's (chart 18.11.9), read from its teleport.yaml.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: teleport
+  namespace: flux-system
+spec:
+  interval: 24h
+  url: https://charts.releases.teleport.dev
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: teleport-cluster
+  namespace: flux-system
+spec:
+  releaseName: teleport-cluster
+  targetNamespace: teleport-cluster
+  install:
+    createNamespace: true
+    remediation:
+      retries: 3
+  interval: 10m
+  chart:
+    spec:
+      chart: teleport-cluster
+      version: "18.11.9"
+      sourceRef:
+        kind: HelmRepository
+        name: teleport
+        namespace: flux-system
+  values:
+    clusterName: teleport.annasik.cloud
+    kubeClusterName: homelab
+    proxyListenerMode: multiplex
+    authentication:
+      type: local
+      secondFactors: ["otp", "webauthn"]
+    service:
+      type: ClusterIP
+    persistence:
+      enabled: true
+      volumeSize: 5Gi
+      storageClassName: local-path

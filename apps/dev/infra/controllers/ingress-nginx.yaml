@@ -1,0 +1,29 @@
+# Was a manual `helm install nginx-ingress` (chart 4.15.1). Same release name and namespace, so the
+# controller Service keeps its name and MetalLB's one address, 10.10.10.200, which the node agents
+# post to (applications/devops-ai-stack/ingress-vm.yaml). The HelmRepository is in base sources.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: nginx-ingress
+  namespace: flux-system
+spec:
+  releaseName: nginx-ingress
+  targetNamespace: nginx-ingress
+  install:
+    createNamespace: true
+    remediation:
+      retries: 3
+  interval: 10m
+  chart:
+    spec:
+      chart: ingress-nginx
+      version: "4.15.1"
+      sourceRef:
+        kind: HelmRepository
+        name: ingress-nginx
+        namespace: flux-system
+  values:
+    controller:
+      service:
+        annotations:
+          metallb.universe.tf/loadBalancerIPs: 10.10.10.200
