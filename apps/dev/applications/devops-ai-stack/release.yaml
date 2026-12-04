@@ -4,6 +4,12 @@ metadata:
   name: devops-ai-stack
   namespace: flux-app
 spec:
+  # Wait for: postgresql (its database); redis (sessions / cache in Redis)
+  dependsOn:
+    - name: postgresql
+      namespace: flux-system
+    - name: redis
+      namespace: flux-system
   values:
     # OpenTelemetry from the agent, the MCP server and the llm-worker into the dev Jaeger (chart
     # 0.8.0; spec devops-ai-agent/docs/superpowers/specs/2026-10-27-otel-tracing-design.md). The

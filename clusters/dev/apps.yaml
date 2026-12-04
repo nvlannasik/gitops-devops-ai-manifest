@@ -4,6 +4,10 @@ metadata:
   name: apps
   namespace: flux-app
 spec:
+  # Applications after systems: their HelmReleases also wait per release (dependsOn postgresql/redis).
+  dependsOn:
+    - name: apps
+      namespace: flux-system
   interval: 5m0s
   sourceRef:
     kind: GitRepository
@@ -17,6 +21,9 @@ metadata:
   name: apps
   namespace: flux-system
 spec:
+  # Systems after the cluster add-ons: ingress-nginx, cert-manager, MetalLB and its address pool.
+  dependsOn:
+    - name: infra-configs
   interval: 5m0s
   sourceRef:
     kind: GitRepository

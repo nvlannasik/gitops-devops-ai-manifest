@@ -4,6 +4,10 @@ metadata:
   name: orders-api
   namespace: flux-app
 spec:
+  # Wait for: postgresql (its database)
+  dependsOn:
+    - name: postgresql
+      namespace: flux-system
   chart:
     spec:
       version: 1.0.1

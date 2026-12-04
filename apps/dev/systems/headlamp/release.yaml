@@ -4,6 +4,9 @@ metadata:
   name: headlamp
   namespace: flux-system
 spec:
+  # Wait for: longhorn (its PVC needs the longhorn StorageClass)
+  dependsOn:
+    - name: longhorn
   values:
     image:
       tag: "v0.43.0"

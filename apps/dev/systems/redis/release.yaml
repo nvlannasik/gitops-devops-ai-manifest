@@ -7,6 +7,9 @@ metadata:
   name: redis
   namespace: flux-system
 spec:
+  # Wait for: longhorn (its PVC needs the longhorn StorageClass)
+  dependsOn:
+    - name: longhorn
   releaseName: redis
   targetNamespace: redis
   install:

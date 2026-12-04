@@ -3,3 +3,17 @@ kind: Kustomization
 resources:
 - gotk-components.yaml
 - gotk-sync.yaml
+# Same patch as clusters/dev/flux-system: both Kustomizations apply these controllers, so they must agree.
+patches:
+  # helm-controller defaults to 4 releases at a time; one slow Pi image pull holds a slot for its
+  # whole 5m timeout, and a dependent release waits in line behind it. dependsOn checks requeue fast.
+  - patch: |
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: --concurrent=8
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: --requeue-dependency=10s
+    target:
+      kind: Deployment
+      name: helm-controller
