@@ -17,11 +17,19 @@ metadata:
 spec:
   isCA: true
   commonName: workload-ca
+  # The restored certificate's own subject and key (O=MyOrg, RSA 4096, issued 2026-11-13). Any field
+  # that differs makes cert-manager reissue the CA; a changed subject changes the issuer name AWS
+  # matches leaf certificates against. Left out, size defaults to 2048 and the CA sat in
+  # SecretMismatch on the new cluster (2026-12-05).
+  subject:
+    organizations:
+      - MyOrg
   secretName: workload-ca-keypair
   duration: 87600h
   renewBefore: 720h
   privateKey:
     algorithm: RSA
+    size: 4096
     rotationPolicy: Never
   issuerRef:
     kind: ClusterIssuer
