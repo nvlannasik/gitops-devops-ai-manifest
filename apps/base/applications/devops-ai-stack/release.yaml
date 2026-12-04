@@ -30,13 +30,6 @@ spec:
         kind: Deployment
   values:
     global:
-      # The redis subchart's exporter runs a non-Bitnami image (its own default tag is gone
-      # from the registry — see the `redis.metrics` block below). Bitnami charts refuse to
-      # render an unrecognised image without this, and the refusal surfaces as a Flux
-      # HelmRelease failure, not as a bad pod. Subcharts read only their own values plus
-      # `global`, so it has to live here rather than under `redis:`.
-      security:
-        allowInsecureImages: true
       sqs:
         responseQueue: "private-llm-response.fifo"
         requestDlq: "private-llm-request-dlq.fifo"
@@ -68,9 +61,11 @@ spec:
             - digital signature
             - key encipherment
             - client auth
+      # No bundled Redis: the agent's cache is Valkey (systems/valkey), named in
+      # devops-ai-agent.redis.host. global.redis.enabled would deploy a Bitnami Redis into
+      # namespace redis beside it (2026-12-05).
       redis:
-        enabled: true
-        fullnameOverride: "redis"
+        enabled: false
 
     devops-ai-agent:
       enabled: true
@@ -395,51 +390,3 @@ spec:
       extraVolumeMounts:
         - name: tmp
           mountPath: /tmp
-
-
-    redis:
-      namespaceOverride: "redis"
-      fullnameOverride: "redis"
-      architecture: standalone
-      auth:
-        enabled: true
-        existingSecret: "redis-secret"
-        existingSecretPasswordKey: "redis-password"
-      master:
-        persistence:
-          enabled: true
-          storageClass: longhorn
-          size: 1Gi
-      image:
-        tag: latest
-      metrics:
-        enabled: true
-        # The chart default is bitnami/redis-exporter:1.70.0-debian-12-r2, and that exact tag
-        # is gone from the `bitnami` org — `docker manifest inspect` returns not-found, so the
-        # sidecar would ImagePullBackOff and the Redis pod never goes Ready. The SAME tag is
-        # still published under `bitnamilegacy`, which is what this points at.
-        #
-        # Not the upstream oliver006 image, even though it is the same binary: this chart
-        # hardcodes the metrics container's command to
-        #   /bin/bash -ec 'export REDIS_PASSWORD="$(< $REDIS_PASSWORD_FILE)"; redis_exporter'
-        # because auth.usePasswordFiles reads the password from a mounted file. oliver006 is a
-        # scratch image with no shell, so it dies at container init with
-        # `exec: "/bin/bash": no such file or directory` — never reaching the exporter at all.
-        image:
-          registry: docker.io
-          repository: bitnamilegacy/redis-exporter
-          tag: 1.70.0-debian-12-r2
-        # Unlike postgres above, no podAnnotations are needed: this chart already defaults
-        # metrics.podAnnotations to prometheus.io/scrape + port 9121 on the master pod, which
-        # the built-in `kubernetes-pods` job reads directly.
-        #
-        # The `nano` preset asks for 100m CPU and 128Mi on a Redis already throttled 33% of
-        # the time.
-        resourcesPreset: "none"
-        resources:
-          requests:
-            cpu: 10m
-            memory: 32Mi
-          limits:
-            cpu: 50m
-            memory: 64Mi
