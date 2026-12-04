@@ -4,12 +4,10 @@ resources:
 - gotk-components.yaml
 - gotk-sync.yaml
 patches:
-  # helm-controller defaults to 4 releases at a time; one slow Pi image pull holds a slot for its
-  # whole 5m timeout, and a dependent release waits in line behind it. dependsOn checks requeue fast.
+  # A release waiting on dependsOn is checked again every 10s instead of 30s. Concurrency stays at the
+  # default 4: at 8 the first install's write burst stalled the k3s server's SQLite on master1's SD
+  # card until the Pi hard-reset (2026-12-05 02:11). dependsOn keeps the order; this only sets the pace.
   - patch: |
-      - op: add
-        path: /spec/template/spec/containers/0/args/-
-        value: --concurrent=8
       - op: add
         path: /spec/template/spec/containers/0/args/-
         value: --requeue-dependency=10s
