@@ -54,7 +54,7 @@ spec:
       storageClass: longhorn
       accessModes:
         - ReadWriteOnce
-      size: 20Gi
+      size: 5Gi
     dashboardProviders:
       dashboardproviders.yaml:
         apiVersion: 1
