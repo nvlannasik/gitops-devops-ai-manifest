@@ -22,4 +22,4 @@ resources:
   # - nuclio
   # - mongodb
   # - mqtt-broker
-  # - longhorn
+  - longhorn      # k3s move: StorageClass for the cluster (k3s local-path disabled)

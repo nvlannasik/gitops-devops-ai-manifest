@@ -42,4 +42,4 @@ spec:
     persistence:
       enabled: true
       volumeSize: 5Gi
-      storageClassName: local-path
+      storageClassName: longhorn

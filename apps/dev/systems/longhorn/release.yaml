@@ -1,7 +1,13 @@
+---
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: longhorn
   namespace: flux-system
 spec:
-  values: {}
+  values:
+    # The chart's StorageClass defaults to 3 replicas; dev has two schedulable nodes (the k3s server
+    # is tainted), and replicaSoftAntiAffinity is false, so a third replica would never place.
+    persistence:
+      defaultClass: true
+      defaultClassReplicaCount: 2

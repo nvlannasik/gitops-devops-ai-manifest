@@ -408,7 +408,7 @@ spec:
       master:
         persistence:
           enabled: true
-          storageClass: local-path
+          storageClass: longhorn
           size: 1Gi
       image:
         tag: latest

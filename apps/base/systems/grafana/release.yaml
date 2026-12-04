@@ -51,7 +51,7 @@ spec:
     persistence:
       enabled: true
       type: pvc
-      storageClass: local-path
+      storageClass: longhorn
       accessModes:
         - ReadWriteOnce
       size: 20Gi
