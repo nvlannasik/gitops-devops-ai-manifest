@@ -21,9 +21,23 @@ metadata:
   name: apps
   namespace: flux-system
 spec:
-  # Systems after the cluster add-ons: ingress-nginx, cert-manager, MetalLB and its address pool.
+  # Systems after the cluster add-ons: ingress-nginx, cert-manager, MetalLB and its address pool,
+  # and the CloudNativePG operator whose CRDs the Postgres Cluster below needs.
   dependsOn:
     - name: infra-configs
+  # Ready only once Postgres is: the applications (flux-app/apps) depend on this Kustomization, and
+  # a CNPG Cluster is not a HelmRelease they could name in dependsOn. A Cluster still bootstrapping
+  # reports Ready=False, so there is no `failed` expression — only the timeout ends the wait.
+  healthChecks:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      name: postgresql
+      namespace: postgresql
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      current: status.conditions.exists(e, e.type == 'Ready' && e.status == 'True')
+  timeout: 15m
   interval: 5m0s
   sourceRef:
     kind: GitRepository

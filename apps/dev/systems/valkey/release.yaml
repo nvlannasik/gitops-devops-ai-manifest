@@ -1,0 +1,63 @@
+# Valkey (2026-12-05: replaced the Bitnami redis release; same protocol, same redis_exporter metrics).
+# Clients reach valkey.valkey:6379 as the default user:
+#   the agent      devops-tools/devops-agent-secret   REDIS_PASSWORD   (db 0)
+#   oauth2-proxy   oauth2-proxy/oauth2-proxy-secrets  redis-password   (db 2, sessions)
+# The server's copy is valkey/valkey-users, key `default`, created by hand with that same value.
+# A 24 h conversation cache plus login sessions: a new install starts empty.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: valkey
+  namespace: flux-system
+spec:
+  interval: 24h
+  url: https://valkey.io/valkey-helm/
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: valkey
+  namespace: flux-system
+spec:
+  # Wait for: longhorn (its PVC needs the longhorn StorageClass)
+  dependsOn:
+    - name: longhorn
+  releaseName: valkey
+  targetNamespace: valkey
+  install:
+    createNamespace: true
+    remediation:
+      retries: 3
+  interval: 10m
+  chart:
+    spec:
+      chart: valkey
+      version: "1.0.0"   # Valkey 9.1.3
+      sourceRef:
+        kind: HelmRepository
+        name: valkey
+        namespace: flux-system
+  values:
+    fullnameOverride: valkey
+    auth:
+      enabled: true
+      usersExistingSecret: valkey-users
+      aclUsers:
+        default:
+          permissions: "~* &* +@all"
+    persistence:
+      enabled: true
+      storageClass: longhorn
+      size: 1Gi
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        memory: 192Mi
+    metrics:
+      enabled: true
+    # Prometheus' kubernetes-pods job keys off pod annotations; the exporter listens on 9121.
+    podAnnotations:
+      prometheus.io/scrape: "true"
+      prometheus.io/port: "9121"

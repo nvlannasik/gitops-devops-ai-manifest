@@ -210,16 +210,16 @@ spec:
         timeoutSeconds: 240
 
       database:
-        host: "postgresql.postgresql"
+        host: "postgresql-rw.postgresql"   # CloudNativePG
         port: 5432
         name: "devops_agent"
-        username: "postgres"
+        username: "devops_agent"
         existingSecret: devops-agent-secret
         passwordKey: "DB_PASSWORD"
 
       redis:
         enabled: true
-        host: "redis-master.redis"
+        host: "valkey.valkey"
         port: 6379
         db: 0
         tls: false

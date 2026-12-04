@@ -1,0 +1,67 @@
+# Postgres on CloudNativePG (2026-12-05: replaced the Bitnami postgresql chart). The operator is in
+# ../../infra/controllers/cloudnative-pg.yaml.
+#
+# Clients connect to postgresql-rw.postgresql:5432 as their own role, not as postgres (CNPG keeps
+# superuser access off):
+#   devops_agent -> database devops_agent  (the agent; devops-ai-stack values)
+#   sample_app   -> database sample_app    (orders-api, settlement-worker)
+# Each role's password is a basic-auth Secret here, created by hand like every other Secret in this
+# cluster, with the same value the client already holds:
+#   pg-devops-agent = devops-tools/devops-agent-secret  DB_PASSWORD
+#   pg-sample-app   = sample-apps/orders-api-secret     DB_PASSWORD
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: postgresql
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: postgresql
+  namespace: postgresql
+spec:
+  # One instance: Longhorn already keeps two replicas of the volume, and two workers are all there is.
+  instances: 1
+  enableSuperuserAccess: false
+  bootstrap:
+    initdb:
+      database: devops_agent
+      owner: devops_agent
+      secret:
+        name: pg-devops-agent
+  managed:
+    roles:
+      - name: sample_app
+        ensure: present
+        login: true
+        passwordSecret:
+          name: pg-sample-app
+  storage:
+    storageClass: longhorn
+    size: 5Gi
+  postgresql:
+    parameters:
+      shared_buffers: 64MB
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 512Mi
+  # Prometheus' kubernetes-pods job keys off pod annotations; the exporter is built into the
+  # instance on 9187 (metrics cnpg_*, rules in ../../../base/systems/prometheus).
+  inheritedMetadata:
+    annotations:
+      prometheus.io/scrape: "true"
+      prometheus.io/port: "9187"
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: sample-app
+  namespace: postgresql
+spec:
+  cluster:
+    name: postgresql
+  name: sample_app
+  owner: sample_app

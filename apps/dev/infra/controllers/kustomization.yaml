@@ -4,3 +4,4 @@ resources:
   - metallb.yaml
   - ingress-nginx.yaml
   - cert-manager.yaml
+  - cloudnative-pg.yaml

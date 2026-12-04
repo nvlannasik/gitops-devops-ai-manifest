@@ -4,9 +4,9 @@ metadata:
   name: oauth2-proxy
   namespace: flux-system
 spec:
-  # Wait for: redis (sessions / cache in Redis)
+  # Wait for: valkey (its session store)
   dependsOn:
-    - name: redis
+    - name: valkey
   values:
     image:
       tag: "v7.15.4"

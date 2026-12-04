@@ -4,10 +4,6 @@ metadata:
   name: settlement-worker
   namespace: flux-app
 spec:
-  # Wait for: postgresql (its database)
-  dependsOn:
-    - name: postgresql
-      namespace: flux-system
   chart:
     spec:
       version: 1.0.1
@@ -28,11 +24,11 @@ spec:
       - name: DB_SSL_MODE
         value: disable
       - name: DB_USERNAME
-        value: postgres
+        value: sample_app
       - name: DB_PORT
         value: "5432"
       - name: DB_HOST
-        value: "postgresql.postgresql.svc.cluster.local"
+        value: "postgresql-rw.postgresql.svc.cluster.local"
       - name: DB_PASSWORD
         valueFrom:
           secretKeyRef:

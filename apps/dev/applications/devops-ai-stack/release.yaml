@@ -4,11 +4,10 @@ metadata:
   name: devops-ai-stack
   namespace: flux-app
 spec:
-  # Wait for: postgresql (its database); redis (sessions / cache in Redis)
+  # Wait for: valkey (its conversation cache). Postgres is a CloudNativePG Cluster, not a HelmRelease:
+  # clusters/dev/apps.yaml holds the applications until it is Ready.
   dependsOn:
-    - name: postgresql
-      namespace: flux-system
-    - name: redis
+    - name: valkey
       namespace: flux-system
   values:
     # OpenTelemetry from the agent, the MCP server and the llm-worker into the dev Jaeger (chart
