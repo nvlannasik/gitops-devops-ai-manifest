@@ -20,6 +20,11 @@ spec:
     createNamespace: true
     remediation:
       retries: 3
+  # A failed upgrade otherwise stalls the release, and infra-controllers (wait: true) with it, which
+  # holds every system and application behind it. Seen 2026-12-05 when the k3s server went down.
+  upgrade:
+    remediation:
+      retries: 3
   interval: 10m
   chart:
     spec:
