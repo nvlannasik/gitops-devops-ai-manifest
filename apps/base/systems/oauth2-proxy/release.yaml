@@ -57,10 +57,14 @@ spec:
       whitelist-domain: ".annasik.cloud"
       redirect-url: "https://headlamp.annasik.cloud/oauth2/callback"
 
+    # Who may log in: LinkedIn OIDC lets in anyone with an account, so this list is the only gate in
+    # front of Headlamp (cluster-admin). A Secret, not a ConfigMap: this repository is public, and a
+    # Secret is restored from homelab-k8s scripts/export-secrets.sh after a rebuild (the hand-made
+    # ConfigMap it replaces was lost in the 2026-12-04 move). Key emails.txt, one address per line.
     extraVolumes:
       - name: allowed-emails
-        configMap:
-          name: oauth2-proxy-allowed-emails
+        secret:
+          secretName: oauth2-proxy-allowed-emails
 
     extraVolumeMounts:
       - name: allowed-emails
