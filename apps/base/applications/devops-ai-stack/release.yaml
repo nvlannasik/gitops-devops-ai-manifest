@@ -43,16 +43,24 @@ spec:
           trustAnchorArnKey: "trust-anchor-arn"
           profileArnKey: "profile-arn"
           roleArnKey: "role-arn"
+        # The chart issues the IAM Roles Anywhere workload certificate (2026-12-05). It was a hand-made
+        # Certificate with create: false since August, lost in the k3s move; subject and timing are
+        # that Certificate's, read from the old cluster's datastore (CN my-workload, O MyOrg, renewed
+        # 10 days before expiry). Signed by workload-ca-issuer, the CA AWS trusts (infra/configs).
         certificate:
-          create: false
+          create: true
           secretName: "workload-tls"
           mountPath: "/certs"
           name: "workload-cert"
+          commonName: "my-workload"
+          subject:
+            organizations:
+              - MyOrg
           issuerRef:
             name: "workload-ca-issuer"
             kind: ClusterIssuer
           duration: "720h"
-          renewBefore: "48h"
+          renewBefore: "240h"
           privateKey:
             algorithm: RSA
             size: 2048
