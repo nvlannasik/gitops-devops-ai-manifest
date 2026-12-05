@@ -55,6 +55,11 @@ spec:
       accessModes:
         - ReadWriteOnce
       size: 5Gi
+    # One replica on a ReadWriteOnce volume holding a SQLite database: a rolling update starts the
+    # new pod beside the old one, and it crash-loops on "database is locked" until the old one goes
+    # (2026-12-05). Recreate stops the old pod first.
+    deploymentStrategy:
+      type: Recreate
     dashboardProviders:
       dashboardproviders.yaml:
         apiVersion: 1
