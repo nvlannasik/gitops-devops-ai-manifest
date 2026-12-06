@@ -272,7 +272,8 @@ spec:
       enabled: true
       image:
         registry: docker.io
-        repository: nvlannasik/devops-mcp-server
+        # Go rewrite (github.com/nvlannasik/nightjar, cmd/mcp-server). Rollback: nvlannasik/devops-mcp-server
+        repository: nvlannasik/nightjar-mcp
         pullPolicy: Always
 
       mcp:
