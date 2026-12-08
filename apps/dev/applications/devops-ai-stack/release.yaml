@@ -88,7 +88,7 @@ spec:
     devops-mcp-server:
       image:
         # Pinned (owner, 2026-12-06): nightjar CI republishes :latest on every main push.
-        tag: sha-3994e7c
+        tag: sha-4504250
 
     devops-llm-worker:
       serviceAccount:
