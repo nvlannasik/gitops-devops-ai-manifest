@@ -14,7 +14,7 @@ spec:
         name: github
         namespace: flux-system
       # 0.8.3: an externalWorker private-llm backend no longer requires the in-release worker
-      version: "0.8.3"
+      version: "0.9.0"
   interval: 1m
   install:
     remediation:
@@ -79,7 +79,8 @@ spec:
       enabled: true
       image:
         registry: docker.io
-        repository: nvlannasik/devops-ai-agent
+        # Go rewrite (github.com/nvlannasik/nightjar, cmd/agent). Rollback: nvlannasik/devops-ai-agent (tag latest) + dashboard.enabled: true
+        repository: nvlannasik/nightjar-agent
         pullPolicy: Always
 
       commonAnnotations:
@@ -231,7 +232,8 @@ spec:
         passwordKey: "REDIS_PASSWORD"
 
       dashboard:
-        enabled: true
+        # The Go agent serves no dashboard yet (phase 4). Rollback: set back to true.
+        enabled: false
         port: 3001
         existingSecret: devops-agent-secret
         passwordKey: "DASHBOARD_PASSWORD"
