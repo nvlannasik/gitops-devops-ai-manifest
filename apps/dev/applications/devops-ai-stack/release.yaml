@@ -24,8 +24,7 @@ spec:
       # and the 2026-11-27 reinstall would otherwise have started it at the chart's 1.
       replicaCount: 1
       image:
-        # Pinned (owner, 2026-12-17; post-review fix wave 2026-12-19): nightjar CI republishes :latest on every main push.
-        tag: sha-a2c89c5
+        tag: latest
 
       mcp:
         authTokenSecret:
