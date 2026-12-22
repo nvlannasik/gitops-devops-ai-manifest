@@ -13,8 +13,8 @@ spec:
         kind: HelmRepository
         name: github
         namespace: flux-system
-      # 0.8.3: an externalWorker private-llm backend no longer requires the in-release worker
-      version: "0.9.0"
+      # 0.10.0: the nightjar-dashboard component and the agent's adminSecret
+      version: "0.10.0"
   interval: 1m
   install:
     remediation:
@@ -272,6 +272,11 @@ spec:
         requests:
           cpu: 128m
           memory: 128Mi
+
+    # The dashboard (github.com/nvlannasik/nightjar-dashboard): nginx serving the SPA, forwarding only
+    # /api/v1/ to the agent. Its image tag and Ingress are per cluster, in the overlay.
+    nightjar-dashboard:
+      enabled: true
 
     devops-mcp-server:
       enabled: true

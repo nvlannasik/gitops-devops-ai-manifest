@@ -24,8 +24,14 @@ spec:
       # and the 2026-11-27 reinstall would otherwise have started it at the chart's 1.
       replicaCount: 1
       image:
-        # Pinned (owner, 2026-12-17; MCP ping fix + HTTP/2 health pings 2026-12-20): nightjar CI republishes :latest on every main push.
-        tag: sha-3f9698d
+        # Pinned (owner, 2026-12-17): nightjar CI republishes :latest on every main push.
+        # sha-a636b65: /api/v1 with users and roles (migration 028). Rolling back to an older image is safe.
+        tag: sha-a636b65
+
+      # The dashboard's first admin, read only while the users table is empty. Created by hand; without
+      # it: kubectl -n devops-tools exec deploy/devops-ai-agent -- /app users create-admin <username>
+      adminSecret:
+        name: nightjar-admin
 
       mcp:
         authTokenSecret:
@@ -70,19 +76,25 @@ spec:
         publicUrl: "https://agent.annasik.cloud"
         tracingUiUrl: "https://jaeger.annasik.cloud"
 
+    nightjar-dashboard:
+      image:
+        # Pinned: its CI republishes :latest on every main push.
+        tag: sha-02b8dae
       ingress:
-        annotations: 
+        enabled: true
+        className: "nginx"
+        annotations:
           cert-manager.io/cluster-issuer: letsencrypt-cluster-issuer
-          ingress.kubernetes.io/rewrite-target: /
+          # TLS ends at Cloudflare and the tunnel speaks HTTP to nginx, so nginx's own redirect would
+          # loop; the dashboard redirects by itself when Cloudflare says the visitor came over http.
           nginx.ingress.kubernetes.io/ssl-redirect: "false"
-        hosts: 
+        hosts:
           - host: agent.annasik.cloud
             paths:
               - path: /
                 pathType: Prefix
-                port: 3001
-        tls: 
-          - hosts: 
+        tls:
+          - hosts:
               - agent.annasik.cloud
             secretName: ai-agent-tls
 
