@@ -246,7 +246,10 @@ spec:
         - name: tmp
           mountPath: /tmp
       ingress:
-        enabled: true
+        # Off: `/` on agent.annasik.cloud belongs to nightjar-dashboard. Two Ingresses on one host and
+        # path are refused by ingress-nginx's admission webhook, so disable the dashboard's first when
+        # rolling back to the TS agent, then set this back to true.
+        enabled: false
         className: "nginx"
         annotations: 
           cert-manager.io/cluster-issuer: letsencrypt-cluster-issuer
