@@ -80,7 +80,8 @@ spec:
     nightjar-dashboard:
       image:
         # Pinned: its CI republishes :latest on every main push.
-        tag: sha-02b8dae
+        # sha-bb85d09: Overview, Incidents, the incident page, Postmortems and Digests. Needs an agent with the read API (sha-a9ce7f5 or later).
+        tag: sha-bb85d09
       ingress:
         enabled: true
         className: "nginx"
