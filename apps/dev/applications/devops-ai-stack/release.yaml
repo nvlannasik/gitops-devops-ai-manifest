@@ -102,8 +102,9 @@ spec:
     devops-mcp-server:
       image:
         # Pinned (owner, 2026-12-06): nightjar CI republishes :latest on every main push.
-        # sha-a9ce7f5: a secret value in a workload's change diff is hidden before it leaves the cluster.
-        tag: sha-a9ce7f5
+        # sha-d6b6516: an env var or a flag is hidden by its name and its value (API_KEY_2 is, MAX_TOKENS=4096 is not);
+        # a page read of the dashboard no longer leaves a trace of its own.
+        tag: sha-d6b6516
 
     devops-llm-worker:
       serviceAccount:
