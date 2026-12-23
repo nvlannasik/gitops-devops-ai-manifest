@@ -25,8 +25,9 @@ spec:
       replicaCount: 1
       image:
         # Pinned (owner, 2026-12-17): nightjar CI republishes :latest on every main push.
-        # sha-a636b65: /api/v1 with users and roles (migration 028). Rolling back to an older image is safe.
-        tag: sha-a636b65
+        # sha-a9ce7f5: the dashboard's whole read API (incidents, hosts, topology, clusters, agent pages).
+        # No migration since 028: rolling back to sha-a636b65 is safe, once the dashboard is back at sha-02b8dae.
+        tag: sha-a9ce7f5
 
       # The dashboard's first admin, read only while the users table is empty. Created by hand; without
       # it: kubectl -n devops-tools exec deploy/devops-ai-agent -- /app users create-admin <username>
