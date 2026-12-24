@@ -25,9 +25,11 @@ spec:
       replicaCount: 1
       image:
         # Pinned (owner, 2026-12-17): nightjar CI republishes :latest on every main push.
-        # sha-d6b6516: the dashboard's whole read API; an incident starts when its alert fired (fired_at).
-        # No migration since 028: rolling back to sha-a9ce7f5 is safe (the pages then say "Recorded").
-        tag: sha-d6b6516
+        # sha-795ecde: how far each incident has come, the Overview's daily series, free text search, and
+        # POST /remediations/{id}/decision (role admin). No migration since 028.
+        # Rolling back: a dashboard newer than sha-bb85d09 needs this one, so take the dashboard back to
+        # sha-bb85d09 first (or both together), then the agent to sha-d6b6516.
+        tag: sha-795ecde
 
       # The dashboard's first admin, read only while the users table is empty. Created by hand; without
       # it: kubectl -n devops-tools exec deploy/devops-ai-agent -- /app users create-admin <username>
