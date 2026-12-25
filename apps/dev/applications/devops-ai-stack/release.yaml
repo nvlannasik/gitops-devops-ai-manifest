@@ -82,9 +82,9 @@ spec:
     nightjar-dashboard:
       image:
         # Pinned: its CI republishes :latest on every main push.
-        # sha-57a2cdd: the new look on every page, and an admin approves or rejects a fix on the incident's page.
-        # Needs the agent sha-795ecde or later. Rolling back: sha-bb85d09, before the agent.
-        tag: sha-57a2cdd
+        # sha-40bc976: Hosts, Topology and Cluster (every role), on top of the new look and an admin's decisions.
+        # Needs the agent sha-795ecde or later. Rolling back: sha-57a2cdd (the look without these pages).
+        tag: sha-40bc976
       ingress:
         enabled: true
         className: "nginx"
